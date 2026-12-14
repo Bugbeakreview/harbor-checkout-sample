@@ -1,0 +1,22 @@
+image: node:22-alpine
+
+.layer:
+  script:
+    - mkdir -p reports
+    - node --test --test-reporter=junit --test-reporter-destination=reports/$CI_JOB_NAME.xml tests/$CI_JOB_NAME/*.test.js
+  artifacts:
+    when: always
+    reports:
+      junit: reports/*.xml
+
+unit:
+  extends: .layer
+
+integration:
+  extends: .layer
+
+api:
+  extends: .layer
+
+e2e:
+  extends: .layer
