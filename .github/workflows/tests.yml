@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: mkdir -p reports
+      - run: node --test --test-reporter=junit --test-reporter-destination=reports/unit.xml tests/unit/*.test.js
+      - run: node --test --test-reporter=junit --test-reporter-destination=reports/integration.xml tests/integration/*.test.js
+      - run: node --test --test-reporter=junit --test-reporter-destination=reports/api.xml tests/api/*.test.js
+      - run: node --test --test-reporter=junit --test-reporter-destination=reports/e2e.xml tests/e2e/*.test.js
+      - name: Upload JUnit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-reports
+          path: reports/*.xml
